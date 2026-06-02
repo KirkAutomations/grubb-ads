@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matt Grubb Campaign — AI Micro-Targeted Digital Ads</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#0f3c78;--blue-light:#1964b4;--red:#c8283c;--gold:#d2af37;--bg:#0a0e1a;--card:#111827;--border:#1e293b;--text:#e2e8f0;--muted:#94a3b8}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--blue-light);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.hero{background:linear-gradient(135deg,var(--blue) 0%,#0a1628 50%,var(--red) 100%);padding:60px 20px;text-align:center;border-bottom:3px solid var(--gold)}
+.hero h1{font-size:2.5em;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.hero h1 span{color:var(--gold)}
+.hero p{font-size:1.1em;color:var(--muted);max-width:700px;margin:0 auto 20px}
+.hero .stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin-top:30px}
+.hero .stat{text-align:center}
+.hero .stat .num{font-size:2.2em;font-weight:800;color:white}
+.hero .stat .label{font-size:.85em;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+.container{max-width:1400px;margin:0 auto;padding:20px}
+
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:20px 0;border-bottom:1px solid var(--border);margin-bottom:20px}
+.controls label{font-size:.85em;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.controls select,.controls input{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:6px;font-size:.9em}
+.controls select:focus,.controls input:focus{outline:none;border-color:var(--blue-light)}
+
+.segment-badges{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.badge{padding:4px 12px;border-radius:20px;font-size:.75em;font-weight:600;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.badge:hover{transform:scale(1.05)}
+.badge.active{border-color:white;box-shadow:0 0 10px rgba(255,255,255,.2)}
+.badge-jobs{background:#1e3a5f;color:#7db8f0}
+.badge-faith{background:#2d1b4e;color:#b794f6}
+.badge-prolife{background:#4a1525;color:#f687b3}
+.badge-schools{background:#1a3c34;color:#68d391}
+.badge-2a{background:#3c2a1a;color:#f6ad55}
+.badge-seniors{background:#1a2e3c;color:#63b3ed}
+.badge-smallbiz{background:#2a3c1a;color:#9ae6b4}
+.badge-union{background:#3c1a2a;color:#fc8181}
+
+.voter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.voter-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.voter-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.voter-header{padding:16px;border-bottom:1px solid var(--border)}
+.voter-name{font-size:1.1em;font-weight:700}
+.voter-meta{font-size:.8em;color:var(--muted);margin-top:4px}
+.voter-meta span{margin-right:12px}
+.voter-segment{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.75em;font-weight:600;margin-top:6px}
+.voter-petitions{font-size:.75em;color:var(--muted);margin-top:6px;font-style:italic}
+
+.ad-preview{padding:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;background:#0d1117}
+.ad-preview img{border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:transform .2s}
+.ad-preview img:hover{transform:scale(1.05);z-index:10}
+.ad-preview .ad-label{font-size:.6em;color:var(--muted);text-align:center;display:block;margin-top:2px}
+
+.ad-size-group{text-align:center}
+
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:30px 0}
+.summary-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center}
+.summary-card .num{font-size:2em;font-weight:800;color:var(--gold)}
+.summary-card .label{font-size:.85em;color:var(--muted)}
+
+.section-title{font-size:1.4em;font-weight:700;margin:30px 0 15px;padding-bottom:8px;border-bottom:2px solid var(--blue)}
+
+.lightbox{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);z-index:1000;justify-content:center;align-items:center;cursor:pointer}
+.lightbox.active{display:flex}
+.lightbox img{max-width:90%;max-height:90%;border-radius:8px;box-shadow:0 0 40px rgba(0,0,0,.5)}
+
+.pipeline{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:30px;margin:20px 0}
+.pipeline h3{color:var(--gold);margin-bottom:15px}
+.pipeline-steps{display:flex;gap:0;flex-wrap:wrap;justify-content:center}
+.pipeline-step{text-align:center;padding:15px;flex:1;min-width:120px;position:relative}
+.pipeline-step::after{content:'\2192';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.2em}
+.pipeline-step:last-child::after{display:none}
+.pipeline-step .step-num{width:32px;height:32px;border-radius:50%;background:var(--blue);color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.9em;margin-bottom:8px}
+.pipeline-step .step-text{font-size:.8em;color:var(--muted)}
+
+footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:.8em;border-top:1px solid var(--border);margin-top:40px}
+
+@media(max-width:768px){
+  .hero h1{font-size:1.6em}
+  .hero .stats{gap:20px}
+  .voter-grid{grid-template-columns:1fr}
+  .pipeline-steps{flex-direction:column}
+  .pipeline-step::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>AI Micro-Targeted <span>Digital Ads</span></h1>
+  <p>Matt Grubb for State Representative &mdash; 456 personalized display ads across 6 sizes, each tailored to the individual voter's issue profile.</p>
+  <div class="stats">
+    <div class="stat"><div class="num" id="stat-voters">76</div><div class="label">Voters Targeted</div></div>
+    <div class="stat"><div class="num" id="stat-ads">456</div><div class="label">Ads Generated</div></div>
+    <div class="stat"><div class="num">6</div><div class="label">Ad Sizes</div></div>
+    <div class="stat"><div class="num">8</div><div class="label">Issue Segments</div></div>
+    <div class="stat"><div class="num">&lt;100KB</div><div class="label">Per Image</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="pipeline">
+    <h3>How It Works</h3>
+    <div class="pipeline-steps">
+      <div class="pipeline-step"><div class="step-num">1</div><div class="step-text">QVF voter data<br>(name, address, ballot history)</div></div>
+      <div class="pipeline-step"><div class="step-num">2</div><div class="step-text">OSINT enrichment<br>(petitions, activism, demographics)</div></div>
+      <div class="pipeline-step"><div class="step-num">3</div><div class="step-text">Issue segmentation<br>(8 categories per voter profile)</div></div>
+      <div class="pipeline-step"><div class="step-num">4</div><div class="step-text">Ad generation<br>(6 sizes per voter, segment-matched)</div></div>
+      <div class="pipeline-step"><div class="step-num">5</div><div class="step-text">Deploy<br>(display ads, social, programmatic)</div></div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="summary-card"><div class="num">39</div><div class="label">Protect Jobs</div></div>
+    <div class="summary-card"><div class="num">13</div><div class="label">Faith &amp; Values</div></div>
+    <div class="summary-card"><div class="num">6</div><div class="label">Pro Life</div></div>
+    <div class="summary-card"><div class="num">6</div><div class="label">Schools</div></div>
+    <div class="summary-card"><div class="num">4</div><div class="label">2nd Amendment</div></div>
+    <div class="summary-card"><div class="num">3</div><div class="label">Seniors</div></div>
+    <div class="summary-card"><div class="num">3</div><div class="label">Small Business</div></div>
+    <div class="summary-card"><div class="num">2</div><div class="label">Union Crossover</div></div>
+  </div>
+
+  <h2 class="section-title">Ad Sizes</h2>
+  <p style="color:var(--muted);margin-bottom:15px">300&times;250 (Medium Rectangle) &bull; 728&times;90 (Leaderboard) &bull; 160&times;600 (Skyscraper) &bull; 300&times;50 (Mobile) &bull; 320&times;50 (Mobile Leaderboard) &bull; 1080&times;1350 (Facebook/Instagram)</p>
+
+  <div class="controls">
+    <div>
+      <label>Filter by Segment</label><br>
+      <div class="segment-badges">
+        <span class="badge badge-jobs active" data-seg="all">All (76)</span>
+        <span class="badge badge-jobs" data-seg="Protect Jobs">Protect Jobs (39)</span>
+        <span class="badge badge-faith" data-seg="Faith Values">Faith Values (13)</span>
+        <span class="badge badge-prolife" data-seg="Pro Life">Pro Life (6)</span>
+        <span class="badge badge-schools" data-seg="Schools">Schools (6)</span>
+        <span class="badge badge-2a" data-seg="Second Amendment">2A (4)</span>
+        <span class="badge badge-seniors" data-seg="Seniors">Seniors (3)</span>
+        <span class="badge badge-smallbiz" data-seg="Small Business">Small Biz (3)</span>
+        <span class="badge badge-union" data-seg="Union Crossover">Union (2)</span>
+      </div>
+    </div>
+    <div style="margin-left:auto">
+      <label>Search Voter</label><br>
+      <input type="text" id="search" placeholder="Name or address...">
+    </div>
+  </div>
+
+  <div class="voter-grid" id="voter-grid"></div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('active')">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<footer>
+  <p>Kirk Automations &mdash; AI-Powered Political Campaign Technology</p>
+  <p>456 ads &bull; 76 voters &bull; 8 segments &bull; 6 sizes &bull; &lt;100KB each</p>
+  <p style="margin-top:10px">Paid for by Vote Matt Grubb | P.O. Box 182440 | Shelby Township, MI 48318</p>
+</footer>
+
+<script>
+const segColorMap = {
+  'Protect Jobs': 'badge-jobs',
+  'Faith Values': 'badge-faith',
+  'Pro Life': 'badge-prolife',
+  'Schools': 'badge-schools',
+  'Second Amendment': 'badge-2a',
+  'Seniors': 'badge-seniors',
+  'Small Business': 'badge-smallbiz',
+  'Union Crossover': 'badge-union'
+};
+
+const sizes = ['300x250','728x90','160x600','300x50','320x50','1080x1350'];
+const sizeLabels = {'300x250':'300×250','728x90':'728×90','160x600':'160×600','300x50':'300×50','320x50':'320×50','1080x1350':'1080×1350'};
+
+let voters = [];
+let activeSeg = 'all';
+
+function renderGrid(filterSeg, searchTerm) {
+  const grid = document.getElementById('voter-grid');
+  grid.innerHTML = '';
+  let filtered = voters;
+  if (filterSeg !== 'all') filtered = filtered.filter(v => v.segment === filterSeg);
+  if (searchTerm) {
+    const q = searchTerm.toLowerCase();
+    filtered = filtered.filter(v => v.name.toLowerCase().includes(q) || v.address.toLowerCase().includes(q));
+  }
+
+  filtered.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'voter-card';
+    const badgeClass = segColorMap[v.segment] || 'badge-jobs';
+    const age = v.yob ? (2026 - parseInt(v.yob)) : '?';
+    
+    let html = `
+      <div class="voter-header">
+        <div class="voter-name">${v.name}</div>
+        <div class="voter-meta">
+          <span>📍 ${v.address}, ${v.city} ${v.zip}</span>
+          <span>Age: ${age}</span>
+          <span>${v.gender}</span>
+          <span>Rep: ${v.rep_score}%</span>
+        </div>
+        <div class="voter-segment badge ${badgeClass}">${v.segment}</div>
+        ${v.petitions ? `<div class="voter-petitions">${v.petitions}</div>` : ''}
+      </div>
+      <div class="ad-preview">`;
+    
+    sizes.forEach(size => {
+      const [w, h] = size.split('x').map(Number);
+      const thumbW = Math.min(w, size === '1080x1350' ? 80 : (size === '160x600' ? 40 : (w > 400 ? 150 : w/2)));
+      const thumbH = Math.round(thumbW * h / w);
+      const src = `${v.folder}/${v.file_base}_${size}.jpg`;
+      html += `<div class="ad-size-group">
+        <img src="${src}" width="${thumbW}" height="${thumbH}" loading="lazy" 
+             onclick="showLightbox('${src}')" alt="${v.name} ${size}">
+        <span class="ad-label">${sizeLabels[size]}</span>
+      </div>`;
+    });
+    
+    html += `</div>`;
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+
+function showLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('active');
+}
+
+// Badge click handlers
+document.querySelectorAll('.badge[data-seg]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.badge[data-seg]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeSeg = b.dataset.seg;
+    renderGrid(activeSeg, document.getElementById('search').value);
+  });
+});
+
+// Search
+document.getElementById('search').addEventListener('input', e => {
+  renderGrid(activeSeg, e.target.value);
+});
+
+// Load data
+fetch('voters.json')
+  .then(r => r.json())
+  .then(data => {
+    voters = data;
+    renderGrid('all', '');
+  })
+  .catch(err => {
+    document.getElementById('voter-grid').innerHTML = '<p style="color:var(--red)">Error loading voter data: ' + err + '</p>';
+  });
+</script>
+</body>
+</html>
